@@ -31,7 +31,7 @@ export default function IssueDetailPage() {
 			setEditPriority(data.data.priority);
 			setEditAssignee(data.data.assignee || "");
 		} else {
-			navigate("/issues"); // redirect if not found
+			navigate("/issues");
 		}
 	};
 
@@ -53,9 +53,17 @@ export default function IssueDetailPage() {
 		}
 	};
 
-	const logout_handler = async () => {
-		await request("/user/logout", {}, "POST");
-		logout();
+	const deleteIssue = async () => {
+		if (!window.confirm("Are you sure you want to delete this issue?")) return;
+		const res = await request(`/issues/${issueId}`, {}, "DELETE");
+		const data = await res.json();
+		if (data.success) {
+			navigate("/issues");
+		}
+	};
+
+	const go_back_handler = async () => {
+		navigate("/");
 	};
 
 	const check_user_status = useCallback(async () => {
@@ -136,15 +144,20 @@ export default function IssueDetailPage() {
 							Status: {issue.status} | Priority: {issue.priority} | Assignee: {issue.assignee || "Unassigned"}
 						</p>
 						{canEdit && (
-							<button onClick={() => setEditing(true)} className="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded">
-								Edit Issue
-							</button>
+							<div className="flex gap-2 mt-4">
+								<button onClick={() => setEditing(true)} className="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded">
+									Edit Issue
+								</button>
+								<button onClick={deleteIssue} className="px-4 py-2 bg-red-600 hover:bg-red-500 rounded">
+									Delete Issue
+								</button>
+							</div>
 						)}
 					</div>
 				)}
 
-				<button onClick={logout_handler} className="mt-10 w-full p-3 bg-gray-800 hover:bg-gray-700 rounded">
-					Logout
+				<button onClick={go_back_handler} className="mt-10 w-full p-3 bg-gray-800 hover:bg-gray-700 rounded">
+					Go Back
 				</button>
 			</div>
 		</div>

@@ -1,10 +1,13 @@
 from fastapi import APIRouter, Depends, Response, Cookie
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.middlewares.auth_middleware import get_current_user
+
 from src.controllers.user.sign_in_controller import sign_in_controller
 from src.controllers.user.sign_up_controller import sign_up_controller
 from src.controllers.user.refresh_controller import refresh_token_controller
 from src.controllers.user.logout_controller import logout_controller
+from src.controllers.user.get_all_users_controller import get_all_users_controller
 
 from src.routes.schemas import SignInRequest, SignUpRequest
 from src.config.db_connect import get_db
@@ -45,7 +48,7 @@ async def refresh(
         response, 
         db=db,
         refresh_token=refresh_token
-        )
+    )
 
 
 # --- LOGOUT ---
@@ -59,4 +62,18 @@ async def logout(
         response=response, 
         db=db,
         access_token=access_token
+    )
+
+
+# --- GET ALL USERS ---
+@user_router.get("/all", response_model=dict)
+async def get_all(
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+    return await get_all_users_controller(
+        response=response,
+        db=db,
+        current_user=current_user
     )
